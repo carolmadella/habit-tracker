@@ -9,12 +9,15 @@ import SwiftUI
 
 struct ContentView: View {
     // @State means SwiftUI redraws the screen when this list changes.
-    // For now we start with sample habits; later the user will add their own.
+    // For now we start with sample habits; later they will be saved on the phone.
     @State private var habits: [Habit] = [
         Habit(name: "Read scriptures", icon: "📖"),
         Habit(name: "Drink 8 glasses of water", icon: "💧"),
         Habit(name: "Exercise", icon: "🏃‍♀️")
     ]
+
+    // Controls whether the "New Habit" screen is showing
+    @State private var showingAddHabit = false
 
     var body: some View {
         NavigationStack {
@@ -23,6 +26,18 @@ struct ContentView: View {
                 HabitRow(habit: habit)
             }
             .navigationTitle("My Habits")
+            .toolbar {
+                // The + button in the top right corner
+                Button {
+                    showingAddHabit = true
+                } label: {
+                    Image(systemName: "plus")
+                }
+            }
+            // Opens the second screen as a sheet that slides up
+            .sheet(isPresented: $showingAddHabit) {
+                AddHabitView(habits: $habits)
+            }
         }
     }
 }
