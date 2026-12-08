@@ -3,21 +3,22 @@
 //  HabitTracker
 //
 //  The main screen: a list of the user's habits.
-//  Tap a habit to mark it done today.
+//  Tap a habit to mark it done today. Swipe left to delete it.
 //
 
 import SwiftUI
+import SwiftData
 
 struct ContentView: View {
-    // @State means SwiftUI redraws the screen when this list changes.
-    // For now we start with sample habits; later they will be saved on the phone.
-    // "Read scriptures" was done the last 3 days, so it starts with a streak.
-    @State private var habits: [Habit] = [
-        Habit(name: "Read scriptures", icon: "📖",
-              completedDates: [Date.daysAgo(1), Date.daysAgo(2), Date.daysAgo(3)]),
-        Habit(name: "Drink 8 glasses of water", icon: "💧"),
-        Habit(name: "Exercise", icon: "🏃‍♀️")
-    ]
+    // @Query reads the saved habits from SwiftData, oldest first,
+    // and updates the screen automatically when they change
+    @Query(sort: \Habit.createdAt) private var habits: [Habit]
+
+    // The model context is used to add and delete saved habits
+    @Environment(\.modelContext) private var modelContext
+
+    // Remembers (on the phone) whether the sample habits were already added
+    @AppStorage("didAddSampleHabits") private var didAddSampleHabits = false
 
     // Controls whether the "New Habit" screen is showing
     @State private var showingAddHabit = false
@@ -31,16 +32,18 @@ struct ContentView: View {
         NavigationStack {
             List {
                 Section {
-                    // $habits gives each row a binding, so tapping can change the habit
-                    ForEach($habits) { $habit in
+                    ForEach(habits) { habit in
                         HabitRow(habit: habit)
                             .contentShape(Rectangle())      // makes the whole row tappable
                             .onTapGesture {
                                 habit.toggleToday()
                             }
                     }
+                    .onDelete(perform: deleteHabits)        // swipe left to delete
                 } header: {
-                    Text("\(doneTodayCount) of \(habits.count) done today")
+                    if !habits.isEmpty {
+                        Text("\(doneTodayCount) of \(habits.count) done today")
+                    }
                 }
             }
             .navigationTitle("My Habits")
@@ -54,9 +57,38 @@ struct ContentView: View {
             }
             // Opens the second screen as a sheet that slides up
             .sheet(isPresented: $showingAddHabit) {
-                AddHabitView(habits: $habits)
+                AddHabitView()
             }
+            // Message shown when there are no habits
+            .overlay {
+                if habits.isEmpty {
+                    ContentUnavailableView(
+                        "No habits yet",
+                        systemImage: "checklist",
+                        description: Text("Tap + to add your first habit.")
+                    )
+                }
+            }
+            .onAppear(perform: addSampleHabitsIfNeeded)
         }
+    }
+
+    // Delete the habits the user swiped away; SwiftData saves the change
+    private func deleteHabits(at offsets: IndexSet) {
+        for index in offsets {
+            modelContext.delete(habits[index])
+        }
+    }
+
+    // On the very first launch only, add sample habits so the app isn't empty.
+    // "Read scriptures" was done the last 3 days, so it starts with a streak.
+    private func addSampleHabitsIfNeeded() {
+        guard !didAddSampleHabits, habits.isEmpty else { return }
+        modelContext.insert(Habit(name: "Read scriptures", icon: "📖",
+                                  completedDates: [Date.daysAgo(1), Date.daysAgo(2), Date.daysAgo(3)]))
+        modelContext.insert(Habit(name: "Drink 8 glasses of water", icon: "💧"))
+        modelContext.insert(Habit(name: "Exercise", icon: "🏃‍♀️"))
+        didAddSampleHabits = true
     }
 }
 
@@ -99,4 +131,5 @@ struct HabitRow: View {
 
 #Preview {
     ContentView()
+        .modelContainer(for: Habit.self, inMemory: true)
 }

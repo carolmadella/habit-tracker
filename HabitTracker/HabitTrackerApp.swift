@@ -2,10 +2,12 @@
 //  HabitTrackerApp.swift
 //  HabitTracker
 //
-//  Created by Carol Madella on 12/4/26.
+//  The starting point of the app. It opens the main screen and sets up
+//  SwiftData, which saves the habits on the phone.
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct HabitTrackerApp: App {
@@ -13,5 +15,7 @@ struct HabitTrackerApp: App {
         WindowGroup {
             ContentView()
         }
+        // Creates the storage for Habit and shares it with every screen
+        .modelContainer(for: Habit.self)
     }
 }

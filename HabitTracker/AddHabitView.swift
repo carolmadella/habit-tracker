@@ -6,11 +6,14 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct AddHabitView: View {
-    // @Binding connects to the habits list on the main screen,
-    // so adding a habit here also updates the main screen
-    @Binding var habits: [Habit]
+    // The saved habits, used to check for duplicate names
+    @Query private var habits: [Habit]
+
+    // The model context is used to save the new habit
+    @Environment(\.modelContext) private var modelContext
 
     // dismiss() closes this screen
     @Environment(\.dismiss) private var dismiss
@@ -76,13 +79,14 @@ struct AddHabitView: View {
         }
     }
 
-    // Add the new habit to the list and close this screen
+    // Save the new habit on the phone and close this screen
     private func save() {
-        habits.append(Habit(name: trimmedName, icon: icon))
+        modelContext.insert(Habit(name: trimmedName, icon: icon))
         dismiss()
     }
 }
 
 #Preview {
-    AddHabitView(habits: .constant([]))
+    AddHabitView()
+        .modelContainer(for: Habit.self, inMemory: true)
 }
