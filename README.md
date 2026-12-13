@@ -39,7 +39,7 @@ Everything is saved on the phone, so habits and workouts are still there after t
 
 My purpose for creating this app was to learn the basics of iOS development: building screens with SwiftUI, responding to what the user taps and types, moving between tabs and forms, checking user input, working with dates, and saving data so it lasts.
 
-[Software Demo Video](http://youtube.link.goes.here)
+[Software Demo Video](https://youtu.be/_w4bZn7JGv0)
 
 # Development Environment
 
